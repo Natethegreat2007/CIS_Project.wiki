@@ -1504,3 +1504,227 @@ Database       → raw rows
 
 Nothing skips a layer. A controller never calls `db.query()`. A repository never checks `req.user`. A service never sends `res.status()`. These rules are what keep the codebase maintainable as it grows.
 
+---
+ 
+# Addendum II — Database Attribute Display Reference
+## Every DB Field and Whether It Reaches the Frontend
+ 
+The following tables map every column in every database table to its frontend display status. Three possible values:
+ 
+| Status | Meaning |
+|---|---|
+| ✅ Displayed | Shown directly to the user on a page |
+| ⚙️ Logic only | Sent to frontend but used for logic not display (IDs, ownership checks) |
+| 🔒 Internal | Never leaves the server — excluded from all API responses |
+ 
+---
+ 
+## Users
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| userID | INT | ⚙️ Logic only | Used for ownership checks and joins, never shown | All protected pages |
+| email | VARCHAR | ✅ Displayed | Shown on profile, used for login | Profile, Login |
+| passwordHash | VARCHAR | 🔒 Internal | Never — critical security risk | — |
+| fName | VARCHAR | ✅ Displayed | Shown in navbar chip and profile | All pages (navbar) |
+| lName | VARCHAR | ✅ Displayed | Shown in profile and booking confirmation | Profile, MyBooking |
+| roleID | INT | 🔒 Internal | Raw FK integer — replaced by roleName in responses | — |
+| natID | INT | 🔒 Internal | Raw FK integer — used in analytics queries server-side | — |
+| createdAt | TIMESTAMP | 🔒 Internal | No page displays account creation date | — |
+| updatedAt | TIMESTAMP | 🔒 Internal | Internal audit field only | — |
+| active | BOOLEAN | ✅ Displayed | Admin sees suspension status in user manager | Admin Dashboard |
+ 
+---
+ 
+## Role
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| roleID | INT | 🔒 Internal | Raw FK integer — never sent directly | — |
+| roleName | VARCHAR | ⚙️ Logic only | Included in JWT payload, drives UI rendering — not displayed as text | All pages |
+ 
+> `roleName` is in the JWT as `role`. The frontend reads it to show/hide elements but the user never sees the word "Tourist" or "Operator" printed on screen.
+ 
+---
+ 
+## Nationality
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| natID | INT | 🔒 Internal | Raw FK integer — used in analytics joins | — |
+| cName | VARCHAR | ✅ Displayed | Shown in analytics dashboard breakdown | Dashboard |
+| iso | CHAR | ⚙️ Logic only | Used for flag icons or ISO lookups if implemented | Dashboard |
+ 
+---
+ 
+## Attraction
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| attrID | INT | ⚙️ Logic only | Used in tour filtering and navigation links | Home, Details, Tours |
+| title | VARCHAR | ✅ Displayed | Shown on attraction cards and detail page header | Home, Details, MyBooking |
+| descr | TEXT | ✅ Displayed | Shown on attraction detail page left panel | Details |
+| catID | INT | 🔒 Internal | Raw FK integer — replaced by catName in responses | — |
+| location | VARCHAR | ✅ Displayed | Shown on cards, detail page, and MyBooking table | Home, Details, MyBooking |
+| basePrice | DECIMAL | ✅ Displayed | Shown on detail page and booking page | Details, Booking |
+ 
+---
+ 
+## AttrCategory
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| catID | INT | ⚙️ Logic only | Used as filter parameter `?catID=2` in API calls | Home (filters) |
+| catName | VARCHAR | ✅ Displayed | Shown as category label on attraction cards | Home, Details |
+ 
+---
+ 
+## AttrMedia
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| mediaID | INT | 🔒 Internal | Internal identifier, never needed by frontend | — |
+| attrID | INT | 🔒 Internal | Internal join field | — |
+| mediaPath | VARCHAR | ✅ Displayed | The actual image/video URL rendered on screen | Home, Details |
+| mediaType | VARCHAR | ⚙️ Logic only | Frontend uses this to render `<img>` vs `<video>` | Home, Details |
+| displayOrder | INT | ⚙️ Logic only | Frontend uses to order images in gallery/carousel | Details |
+| alt | VARCHAR | ✅ Displayed | Rendered as `alt=""` attribute on img tags — accessibility | Details |
+| uploadedTime | TIMESTAMP | 🔒 Internal | Internal telemetry only | — |
+ 
+---
+ 
+## Operator
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| operatorID | INT | ⚙️ Logic only | Used for filtering operator's own tours | Manage Tour |
+| companyName | VARCHAR | ✅ Displayed | Shown on tour cards and detail page | Home, Details, Tours |
+| contactEmail | VARCHAR | ✅ Displayed | Shown in admin user manager | Admin Dashboard |
+| phoneNum | VARCHAR | ✅ Displayed | Shown in admin user manager | Admin Dashboard |
+ 
+---
+ 
+## Tour
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| tourID | INT | ⚙️ Logic only | Used in booking links, review links, edit links | All tour pages |
+| attrID | INT | ⚙️ Logic only | Used for filtering and navigation | Details, Tours |
+| operatorID | INT | ⚙️ Logic only | Used for ownership check on edit/delete — not displayed | Manage Tour |
+| title | VARCHAR | ✅ Displayed | Shown on tour cards, booking page, MyBooking table | All tour pages |
+| duration | INT | ✅ Displayed | Shown as "X hrs" on tour cards and detail page | Details, Tours, Booking |
+| price | DECIMAL | ✅ Displayed | Shown on tour cards, booking page total calculation | Tours, Booking |
+| maxCap | INT | ⚙️ Logic only | Used in capacity threshold calculation — not displayed raw | Booking (via slots) |
+ 
+> `maxCap` is not shown directly. The frontend shows `slots` from Availability. `maxCap` is used server-side to calculate the capacity warning threshold (`slots / maxCap < 0.10`).
+ 
+---
+ 
+## Booking
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| bookingID | INT | ✅ Displayed | Shown as Booking ID in MyBooking table | MyBooking |
+| userID | INT | ⚙️ Logic only | Used to filter `GET /bookings/mine` — not displayed | MyBooking |
+| tourID | INT | ⚙️ Logic only | Used for review linking after booking | MyBooking, Review |
+| tourDate | DATE | ✅ Displayed | Shown in Date column of MyBooking table | MyBooking |
+| bookingDate | TIMESTAMP | ✅ Displayed | Shown as "booked on" in booking confirmation | MyBooking |
+| personCount | INT | ✅ Displayed | Shown in Party Size column of MyBooking table | MyBooking |
+| price | DECIMAL | ✅ Displayed | Shown as total in MyBooking table and confirmation | MyBooking, Booking |
+| status | VARCHAR | ✅ Displayed | Shown as coloured badge (Confirmed/Cancelled/Pending) | MyBooking |
+ 
+> `price` is stored at booking time with the seasonal multiplier already applied. The frontend displays this stored value — it does not recalculate.
+ 
+---
+ 
+## Payment
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| paymentID | INT | 🔒 Internal | Internal identifier — never shown | — |
+| bookingID | INT | 🔒 Internal | Internal join field | — |
+| amount | DECIMAL | ✅ Displayed | Shown on booking confirmation | Booking confirmation |
+| method | VARCHAR | ✅ Displayed | Shown on booking confirmation ("Paid via Visa") | Booking confirmation |
+| success | BOOLEAN | ⚙️ Logic only | Determines booking status — not shown directly | Booking |
+| date | TIMESTAMP | ✅ Displayed | Shown as payment timestamp on confirmation | Booking confirmation |
+ 
+> `success = FALSE` keeps booking status as `Pending`. The frontend shows the status badge not the raw boolean.
+ 
+---
+ 
+## Review
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| reviewID | INT | ⚙️ Logic only | Needed for future edit/delete actions | Review |
+| userID | INT | 🔒 Internal | Internal — replaced by userName for display | — |
+| tourID | INT | 🔒 Internal | Internal join field — context already known from URL | — |
+| rating | DECIMAL | ✅ Displayed | Rendered as star icons on review cards | Review, Details |
+| comment | TEXT | ✅ Displayed | Shown as review text body | Review, Details |
+| createdAt | TIMESTAMP | ✅ Displayed | Shown as review date on review cards | Review |
+ 
+> `userID` is never sent in review responses. `userName` (JOINed from Users) is sent instead. The reviewer's identity is shown by name not by ID.
+ 
+---
+ 
+## Availability
+ 
+| Column | Type | Frontend Status | Reason | Page(s) |
+|---|---|---|---|---|
+| availabilityID | INT | ⚙️ Logic only | Needed for `PUT /api/availability/:id` updates | Manage Tour |
+| tourID | INT | 🔒 Internal | Internal — context already known from URL | — |
+| date | DATE | ✅ Displayed | Rendered on booking calendar — green = available | Booking |
+| slots | INT | ✅ Displayed | Shown as "X spots left" on booking page | Booking |
+ 
+---
+ 
+## Summary by Status
+ 
+### ✅ Displayed — shown directly to users
+ 
+```
+Users:        email, fName, lName, active
+Attraction:   title, descr, location, basePrice
+AttrCategory: catName
+AttrMedia:    mediaPath, alt
+Operator:     companyName, contactEmail, phoneNum
+Tour:         title, duration, price
+Booking:      bookingID, tourDate, bookingDate, personCount, price, status
+Payment:      amount, method, date
+Review:       rating, comment, createdAt
+Availability: date, slots
+Nationality:  cName
+```
+ 
+### ⚙️ Logic only — sent to frontend but not shown as text
+ 
+```
+Users:        userID
+Role:         roleName (in JWT)
+AttrCategory: catID (filter param)
+AttrMedia:    mediaType, displayOrder
+Operator:     operatorID
+Tour:         tourID, attrID, operatorID, maxCap
+Booking:      userID, tourID
+Payment:      success
+Review:       reviewID
+Availability: availabilityID
+Nationality:  iso
+```
+ 
+### 🔒 Internal — never leaves the server
+ 
+```
+Users:        passwordHash, roleID, natID, createdAt, updatedAt
+Role:         roleID
+Nationality:  natID
+Attraction:   catID
+AttrMedia:    mediaID, attrID, uploadedTime
+Operator:     (all columns sent to admin — nothing hidden)
+Tour:         (nothing hidden beyond what's listed above)
+Booking:      (nothing hidden beyond what's listed above)
+Payment:      paymentID, bookingID
+Review:       userID, tourID
+Availability: tourID
+```
+ 
