@@ -3,11 +3,11 @@
  
 ---
  
-**📋 Project** — [Home](Home) · [Project Charter](Project-Charter) · [Assignment Specification](Assignment-Specification)
-**📐 Planning** — [Project Planning](Project-Planning) · [Requirements Gathering](Requirements-Gathering)
-**🎨 Design** — [Design Document](Design-Document) · [Database Design](Database-Design) · [Architecture](Architecture-Design) · [UI Design](UI-Design)
-**⚙️ Backend** — [API Contract](API-Contract) · [Role Views Spec](Role-Views-Spec)
-**🚀 Dev** — [Setup Guide](Setup-Guide) · [Contributing](Contributing)
+**📋 Project** — [Home](Home) · [Project Charter](Project-Charter) · [Assignment Specification](Assignment-Specification)<br>
+**📐 Planning** — [Project Planning](Project-Planning) · [Requirements Gathering](Requirements-Gathering)<br>
+**🎨 Design** — [Design Document](Design-Document) · [Database Design](Database-Design) · [Architecture](Architecture-Design) · [UI Design](UI-Design)<br>
+**⚙️ Backend** — [API Contract](API-Contract) · [Role Views Spec](Role-Views-Spec)<br>
+**🚀 Dev** — [Setup Guide](Setup-Guide) · [Contributing](Contributing)<br>
  
 ---
  
