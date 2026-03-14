@@ -3,7 +3,12 @@
 **Nathan Scott, Nicole Burke, Jon Moore, Gavin Harban, Jayden Sosa**
 <img width="726" height="726" alt="tt_readme" src="https://github.com/user-attachments/assets/b87ac04f-3054-42c0-a498-802b19f0a3f0" />
 ---
-
+**📋 Project** — [Home](Home) · [Project Charter](Project-Charter) · [Assignment Specification](Assignment-Specification)<br>
+**📐 Planning** — [Project Planning](Project-Planning) · [Requirements Gathering](Requirements-Gathering)<br>
+**🎨 Design** — [Design Document](Design-Document) · [Database Design](Database-Design) · [Architecture](Architecture-Design) · [UI Design](UI-Design)<br>
+**⚙️ Backend** — [API Contract](API-Contract) · [Role Views Spec](Role-Views-Spec)<br>
+**🚀 Dev** — [Setup Guide](Setup-Guide) · [Contributing](Contributing)
+---
 ## Table of Contents
 1. [Project Overview](#project-overview)
 2. [UI Design](#ui-design)
